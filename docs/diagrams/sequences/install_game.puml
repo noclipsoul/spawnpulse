@@ -1,0 +1,23 @@
+@startuml
+title Install Game
+
+actor User
+participant "Flutter Library" as UI
+participant "Game Launcher" as Launcher
+participant "Pulse API" as API
+participant "Distribution Infrastructure" as CDN
+
+User -> UI : Select Install
+UI -> API : Verify game ownership
+API --> UI : Ownership confirmed
+
+UI -> Launcher : Start installation
+Launcher -> CDN : Download game files
+CDN --> Launcher : Game files
+
+Launcher -> Launcher : Verify/install files
+Launcher --> UI : Installation complete
+
+UI --> User : Game ready to play
+
+@enduml

@@ -1,0 +1,34 @@
+@startuml
+title Buy Item from Pulse Market
+
+actor Buyer
+participant "Flutter Market" as UI
+participant "Pulse API" as API
+participant "Market Module" as Market
+participant "Payments Module" as Payments
+participant "Inventory Module" as Inventory
+database "Database" as DB
+
+Buyer -> UI : Buy listing
+UI -> API : POST /api/v1/market/listings/{id}/purchase
+
+API -> Market : Purchase listing
+Market -> DB : Load active listing and item
+
+DB --> Market : Active listing
+
+Market -> Payments : Authorize payment
+Payments --> Market : Payment successful
+
+Market -> DB : Begin transaction
+Market -> Inventory : Transfer item to Buyer
+Inventory -> DB : Change InventoryItem.OwnerId
+Inventory -> DB : Set InventoryItem.Status = Active
+Market -> DB : Set Listing.Status = Sold
+Market -> DB : Create SkinPurchase
+DB --> Market : Commit
+
+Market --> API : Purchase complete
+API --> UI : Item added to inventory
+
+@enduml

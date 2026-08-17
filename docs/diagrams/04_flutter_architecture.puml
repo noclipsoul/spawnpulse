@@ -1,0 +1,75 @@
+@startuml
+title Pulse Flutter Architecture
+
+package "Flutter Application" {
+
+  package "Core" {
+    component "Networking"
+    component "Routing"
+    component "Secure Storage"
+    component "Authentication State"
+    component "Error Handling"
+  }
+
+  package "Features" {
+
+    package "Auth" {
+      component "Presentation"
+      component "Domain"
+      component "Data"
+    }
+
+    package "Games" {
+      component "Presentation"
+      component "Domain"
+      component "Data"
+    }
+
+    package "Library" {
+      component "Presentation"
+      component "Domain"
+      component "Data"
+    }
+
+    package "Inventory" {
+      component "Presentation"
+      component "Domain"
+      component "Data"
+    }
+
+    package "Market" {
+      component "Presentation"
+      component "Domain"
+      component "Data"
+    }
+
+    package "Profile" {
+      component "Presentation"
+      component "Domain"
+      component "Data"
+    }
+  }
+}
+
+AuthData --> Networking
+GamesData --> Networking
+LibraryData --> Networking
+InventoryData --> Networking
+MarketData --> Networking
+ProfileData --> Networking
+
+AuthPresentation --> AuthDomain
+GamesPresentation --> GamesDomain
+LibraryPresentation --> LibraryDomain
+InventoryPresentation --> InventoryDomain
+MarketPresentation --> MarketDomain
+ProfilePresentation --> ProfileDomain
+
+AuthDomain --> AuthData
+GamesDomain --> GamesData
+LibraryDomain --> LibraryData
+InventoryDomain --> InventoryData
+MarketDomain --> MarketData
+ProfileDomain --> ProfileData
+
+@enduml

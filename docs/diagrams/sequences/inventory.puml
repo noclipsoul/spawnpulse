@@ -1,0 +1,33 @@
+@startuml
+title View Inventory and Filter by Game
+
+actor User
+participant "Flutter Inventory" as UI
+participant "Inventory Controller" as Controller
+participant "Pulse API" as API
+participant "Inventory Module" as Inventory
+database "Database" as DB
+
+User -> UI : Open Inventory
+UI -> Controller : Load inventory
+Controller -> API : GET /api/v1/inventory
+
+API -> Inventory : Get current user's inventory
+Inventory -> DB : Query by authenticated UserId
+DB --> Inventory : Items
+Inventory --> API : Items
+API --> Controller : Items
+Controller --> UI : Display inventory
+
+User -> UI : Select game filter
+UI -> Controller : Filter by GameId
+Controller -> API : GET /api/v1/inventory?gameId={id}
+
+API -> Inventory : Query current user's items for game
+Inventory -> DB : Query
+DB --> Inventory : Filtered items
+Inventory --> API : Filtered items
+API --> Controller : Filtered items
+Controller --> UI : Display filtered inventory
+
+@enduml

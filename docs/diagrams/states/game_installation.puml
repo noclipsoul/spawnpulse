@@ -1,0 +1,17 @@
+@startuml
+title Game Installation State
+
+[*] --> NotInstalled
+
+NotInstalled --> Downloading
+Downloading --> Installed
+Downloading --> DownloadFailed
+
+DownloadFailed --> Downloading
+
+Installed --> Updating
+Updating --> Installed
+
+Installed --> NotInstalled : Uninstall
+
+@enduml

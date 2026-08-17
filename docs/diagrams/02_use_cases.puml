@@ -1,0 +1,116 @@
+@startuml
+title Pulse Platform - Use Cases
+left to right direction
+
+actor "User" as User
+actor "Game Developer" as Developer
+actor "Administrator" as Admin
+
+rectangle "Pulse Platform" {
+
+  package "Account" {
+    usecase "Register" as UC_Register
+    usecase "Log in" as UC_Login
+    usecase "Log out" as UC_Logout
+    usecase "Manage Profile" as UC_Profile
+  }
+
+  package "Games / Library" {
+    usecase "Browse Games" as UC_BrowseGames
+    usecase "View Game Details" as UC_GameDetails
+    usecase "Buy Game" as UC_BuyGame
+    usecase "Claim Free Game" as UC_ClaimGame
+    usecase "View Library" as UC_Library
+    usecase "Install Game" as UC_Install
+    usecase "Launch / Play Game" as UC_Play
+  }
+
+  package "Inventory" {
+    usecase "View Inventory" as UC_Inventory
+    usecase "Filter Inventory by Game" as UC_FilterInventory
+    usecase "View Item Details" as UC_ItemDetails
+  }
+
+  package "Pulse Market" {
+    usecase "Browse Market" as UC_BrowseMarket
+    usecase "View Listing" as UC_Listing
+    usecase "Buy Item" as UC_BuyItem
+    usecase "List Item for Sale" as UC_ListItem
+    usecase "Cancel Listing" as UC_CancelListing
+    usecase "View My Listings" as UC_MyListings
+  }
+
+  package "Developer Platform - Phase 2" {
+    usecase "Register Game" as UC_RegisterGame
+    usecase "Manage Game" as UC_ManageGame
+    usecase "Publish Game" as UC_PublishGame
+  }
+
+  package "Administration" {
+    usecase "Manage Platform Content" as UC_AdminContent
+  }
+}
+
+User --> UC_Register
+User --> UC_Login
+User --> UC_Logout
+User --> UC_Profile
+
+User --> UC_BrowseGames
+User --> UC_GameDetails
+User --> UC_BuyGame
+User --> UC_ClaimGame
+User --> UC_Library
+User --> UC_Install
+User --> UC_Play
+
+User --> UC_Inventory
+User --> UC_FilterInventory
+User --> UC_ItemDetails
+
+User --> UC_BrowseMarket
+User --> UC_Listing
+User --> UC_BuyItem
+User --> UC_ListItem
+User --> UC_CancelListing
+User --> UC_MyListings
+
+Developer --> UC_RegisterGame
+Developer --> UC_ManageGame
+Developer --> UC_PublishGame
+
+Admin --> UC_AdminContent
+
+note right of UC_BuyGame
+Requires authenticated user.
+Creates GameOwnership.
+end note
+
+note right of UC_ClaimGame
+Requires authenticated user.
+Game must be free.
+Creates GameOwnership.
+end note
+
+note right of UC_Install
+Requires game ownership.
+Installation is client/device state.
+end note
+
+note right of UC_Play
+Requires game ownership
+and an installed game.
+end note
+
+note right of UC_BuyItem
+Requires authenticated buyer.
+Transfers one InventoryItem
+after successful purchase.
+end note
+
+note right of UC_ListItem
+Requires authenticated seller.
+Seller must own the item.
+end note
+
+@enduml

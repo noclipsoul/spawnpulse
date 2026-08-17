@@ -1,0 +1,29 @@
+@startuml
+title List Inventory Item on Pulse Market
+
+actor Seller
+participant "Flutter Market" as UI
+participant "Pulse API" as API
+participant "Market Module" as Market
+participant "Inventory Module" as Inventory
+database "Database" as DB
+
+Seller -> UI : Select owned item
+UI -> API : POST /api/v1/market/listings
+
+API -> Market : Create listing request
+Market -> Inventory : Verify item ownership and eligibility
+
+Inventory -> DB : Load item using authenticated SellerId
+DB --> Inventory : Item is owned and active
+Inventory --> Market : Eligible
+
+Market -> DB : Begin transaction
+Market -> DB : Mark InventoryItem = Listed
+Market -> DB : Create MarketListing
+DB --> Market : Commit
+
+Market --> API : Listing created
+API --> UI : Listing displayed
+
+@enduml

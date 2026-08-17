@@ -1,0 +1,17 @@
+@startuml
+title Game Ownership State
+
+[*] --> NotOwned
+
+NotOwned --> Owned : Buy / Claim
+
+Owned --> Owned : Install
+Owned --> Owned : Launch
+Owned --> Owned : Update
+
+note right of Owned
+Ownership persists independently
+of installation state.
+end note
+
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+title Buy Game
+
+actor User
+participant "Flutter Library" as UI
+participant "Library Controller" as Controller
+participant "Pulse API" as API
+participant "Library Module" as Library
+participant "Payments Module" as Payments
+database "Database" as DB
+
+User -> UI : Select paid game
+UI -> Controller : Buy game
+Controller -> API : POST /api/v1/games/{id}/purchase
+
+API -> Library : Request game purchase
+Library -> DB : Verify game and ownership state
+DB --> Library : Valid
+
+Library -> Payments : Authorize payment
+Payments --> Library : Payment successful
+
+Library -> DB : Create GameOwnership
+Library -> DB : Create GamePurchase
+DB --> Library : Committed
+
+Library --> API : Purchase successful
+API --> Controller : Game owned
+Controller --> UI : Refresh Library
+
+@enduml

@@ -1,0 +1,18 @@
+@startuml
+title Market Listing State
+
+[*] --> Active
+
+Active --> Cancelled : Seller cancels
+Active --> Sold : Successful purchase
+
+Cancelled --> [*]
+Sold --> [*]
+
+note right of Active
+The referenced InventoryItem
+is locked from conflicting
+inventory operations.
+end note
+
+@enduml

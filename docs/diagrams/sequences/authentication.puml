@@ -1,0 +1,30 @@
+@startuml
+title Authentication - Login
+
+actor User
+
+participant "Flutter Login Screen" as UI
+participant "Auth Controller" as Controller
+participant "Pulse API" as API
+participant "Identity Service" as Identity
+database "SQL Database" as DB
+participant "Secure Token Storage" as Storage
+
+User -> UI : Enter email/password
+UI -> Controller : login(credentials)
+
+Controller -> API : POST /api/v1/auth/login
+
+API -> Identity : Authenticate credentials
+Identity -> DB : Find user
+DB --> Identity : User + credential data
+
+Identity --> API : Authentication success + tokens
+
+API --> Controller : Access token + refresh token
+Controller -> Storage : Store tokens securely
+Controller --> UI : Login success
+
+UI --> User : Navigate to Home
+
+@enduml

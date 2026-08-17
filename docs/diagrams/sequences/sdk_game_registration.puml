@@ -1,0 +1,21 @@
+@startuml
+title Phase 2 - Register Game
+
+actor "Game Developer" as Developer
+participant "Developer Portal" as Portal
+participant "Pulse API" as API
+participant "Developer Module" as Dev
+database "Database" as DB
+
+Developer -> Portal : Create/register game
+Portal -> API : POST developer game
+
+API -> Dev : Register game
+Dev -> DB : Store game + developer ownership
+DB --> Dev : Game ID
+
+Dev --> API : Game registered
+API --> Portal : Game ID + integration credentials
+Portal --> Developer : Game created
+
+@enduml

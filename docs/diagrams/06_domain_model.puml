@@ -1,0 +1,107 @@
+@startuml
+title Pulse Domain Model
+
+class User {
+  +Id
+  +Username
+  +Email
+}
+
+class Game {
+  +Id
+  +Name
+  +Description
+  +IsFree
+  +DeveloperId
+}
+
+class GameOwnership {
+  +Id
+  +UserId
+  +GameId
+  +AcquiredAt
+  +Source
+}
+
+class ItemDefinition {
+  +Id
+  +GameId
+  +Name
+  +Description
+}
+
+class InventoryItem {
+  +Id
+  +OwnerId
+  +ItemDefinitionId
+  +Status
+  +AcquiredAt
+}
+
+class MarketListing {
+  +Id
+  +InventoryItemId
+  +SellerId
+  +AmountMinor
+  +Currency
+  +Status
+  +CreatedAt
+}
+
+class GamePurchase {
+  +Id
+  +BuyerId
+  +GameId
+  +AmountMinor
+  +Currency
+  +CreatedAt
+}
+
+class SkinPurchase {
+  +Id
+  +ListingId
+  +BuyerId
+  +AmountMinor
+  +Currency
+  +CreatedAt
+}
+
+class Money {
+  +AmountMinor
+  +Currency
+}
+
+User "1" --> "*" GameOwnership : owns
+Game "1" --> "*" GameOwnership : owned by users
+
+Game "1" --> "*" ItemDefinition : defines
+ItemDefinition "1" --> "*" InventoryItem : instantiated as
+User "1" --> "*" InventoryItem : owns
+
+InventoryItem "1" --> "0..1" MarketListing : may be listed
+
+User "1" --> "*" GamePurchase : makes
+Game "1" --> "*" GamePurchase : purchased
+
+User "1" --> "*" SkinPurchase : makes
+MarketListing "1" --> "0..1" SkinPurchase : results in
+
+MarketListing --> Money : price
+GamePurchase --> Money : price
+SkinPurchase --> Money : price
+
+note right of GameOwnership
+Source of truth for Library membership.
+end note
+
+note right of InventoryItem
+Concrete owned item instance.
+Multiple instances can reference
+the same ItemDefinition.
+end note
+
+note right of MarketListing
+One listing = one InventoryItem.
+end note
+
+@enduml

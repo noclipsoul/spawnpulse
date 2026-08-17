@@ -1,0 +1,60 @@
+@startuml
+title Pulse Platform - Container Architecture
+left to right direction
+
+actor User
+actor Developer
+
+rectangle "Pulse Platform" {
+
+  rectangle "Flutter Application" as Flutter {
+    component "Authentication" as FAuth
+    component "Games" as FGames
+    component "Library" as FLibrary
+    component "Inventory" as FInventory
+    component "Pulse Market" as FMarket
+    component "Profile" as FProfile
+    component "Game Launcher" as FLauncher
+  }
+
+  rectangle "Pulse Backend\nASP.NET Core / C#" as Backend {
+    component "Identity Module" as Identity
+    component "Games Module" as Games
+    component "Ownership / Library Module" as Library
+    component "Inventory Module" as Inventory
+    component "Market Module" as Market
+    component "Payments Module" as Payments
+    component "Administration Module" as Admin
+  }
+
+  database "Pulse SQL Database" as DB
+  component "Game Distribution Infrastructure" as Distribution
+}
+
+User --> Flutter
+Developer --> Backend
+
+FAuth --> Identity
+FGames --> Games
+FLibrary --> Library
+FInventory --> Inventory
+FMarket --> Market
+FProfile --> Identity
+FLauncher --> Games
+
+Library --> Games
+Inventory --> Games
+Market --> Inventory
+Market --> Payments
+
+Identity --> DB
+Games --> DB
+Library --> DB
+Inventory --> DB
+Market --> DB
+Payments --> DB
+Admin --> DB
+
+Games --> Distribution
+
+@enduml

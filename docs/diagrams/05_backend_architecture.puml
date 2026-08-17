@@ -1,0 +1,62 @@
+@startuml
+title Pulse Backend Architecture - Modular Monolith
+
+package "Pulse.Api" {
+  component "HTTP Controllers / Endpoints"
+  component "Authentication & Authorization"
+  component "DTO Mapping"
+}
+
+package "Pulse.Application" {
+
+  package "Identity" { component "Identity Use Cases" }
+  package "Games" { component "Game Use Cases" }
+  package "Library" { component "Ownership Use Cases" }
+  package "Inventory" { component "Inventory Use Cases" }
+  package "Market" { component "Market Use Cases" }
+  package "Payments" { component "Payment Use Cases" }
+}
+
+package "Pulse.Domain" {
+  component "Entities"
+  component "Value Objects"
+  component "Domain Rules"
+  component "Domain Events / Contracts"
+}
+
+package "Pulse.Infrastructure" {
+  component "EF Core"
+  component "Repositories"
+  component "Identity Store"
+  component "Payment Provider Adapter"
+  component "Distribution Adapter"
+}
+
+database "SQL Database" as DB
+
+"HTTP Controllers / Endpoints" --> "Identity Use Cases"
+"HTTP Controllers / Endpoints" --> "Game Use Cases"
+"HTTP Controllers / Endpoints" --> "Ownership Use Cases"
+"HTTP Controllers / Endpoints" --> "Inventory Use Cases"
+"HTTP Controllers / Endpoints" --> "Market Use Cases"
+"HTTP Controllers / Endpoints" --> "Payment Use Cases"
+
+"Identity Use Cases" --> "Domain Rules"
+"Game Use Cases" --> "Domain Rules"
+"Ownership Use Cases" --> "Domain Rules"
+"Inventory Use Cases" --> "Domain Rules"
+"Market Use Cases" --> "Domain Rules"
+"Payment Use Cases" --> "Domain Rules"
+
+"Identity Use Cases" --> "Repositories"
+"Game Use Cases" --> "Repositories"
+"Ownership Use Cases" --> "Repositories"
+"Inventory Use Cases" --> "Repositories"
+"Market Use Cases" --> "Repositories"
+"Payment Use Cases" --> "Payment Provider Adapter"
+
+"Repositories" --> "EF Core"
+"EF Core" --> DB
+"Identity Store" --> DB
+
+@enduml

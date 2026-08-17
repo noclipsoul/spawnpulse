@@ -1,0 +1,94 @@
+@startuml
+title Pulse Database ERD
+
+entity USER {
+  * Id : UUID
+  --
+  Username
+  Email
+  CreatedAt
+}
+
+entity GAME {
+  * Id : UUID
+  --
+  Name
+  Description
+  IsFree
+  DeveloperId
+}
+
+entity GAME_OWNERSHIP {
+  * Id : UUID
+  --
+  UserId : UUID
+  GameId : UUID
+  AcquiredAt
+  Source
+}
+
+entity ITEM_DEFINITION {
+  * Id : UUID
+  --
+  GameId : UUID
+  Name
+  Description
+}
+
+entity INVENTORY_ITEM {
+  * Id : UUID
+  --
+  OwnerId : UUID
+  ItemDefinitionId : UUID
+  Status
+  AcquiredAt
+}
+
+entity MARKET_LISTING {
+  * Id : UUID
+  --
+  InventoryItemId : UUID
+  SellerId : UUID
+  AmountMinor : BIGINT
+  Currency : CHAR(3)
+  Status
+  CreatedAt
+}
+
+entity GAME_PURCHASE {
+  * Id : UUID
+  --
+  BuyerId : UUID
+  GameId : UUID
+  AmountMinor : BIGINT
+  Currency : CHAR(3)
+  CreatedAt
+}
+
+entity SKIN_PURCHASE {
+  * Id : UUID
+  --
+  ListingId : UUID
+  BuyerId : UUID
+  AmountMinor : BIGINT
+  Currency : CHAR(3)
+  CreatedAt
+}
+
+USER ||--o{ GAME_OWNERSHIP
+GAME ||--o{ GAME_OWNERSHIP
+
+GAME ||--o{ ITEM_DEFINITION
+ITEM_DEFINITION ||--o{ INVENTORY_ITEM
+USER ||--o{ INVENTORY_ITEM
+
+INVENTORY_ITEM ||--o| MARKET_LISTING
+USER ||--o{ MARKET_LISTING
+
+USER ||--o{ GAME_PURCHASE
+GAME ||--o{ GAME_PURCHASE
+
+MARKET_LISTING ||--o| SKIN_PURCHASE
+USER ||--o{ SKIN_PURCHASE
+
+@enduml

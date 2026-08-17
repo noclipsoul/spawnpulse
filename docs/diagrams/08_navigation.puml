@@ -1,0 +1,35 @@
+@startuml
+title Pulse Flutter Navigation
+
+[*] --> Splash
+
+Splash --> Login
+Splash --> Home : authenticated session exists
+
+Login --> Home : login success
+
+Home --> Library
+Home --> Inventory
+Home --> Market
+Home --> Profile
+Home --> Games
+
+Library --> GameDetails
+GameDetails --> PurchaseGame
+GameDetails --> ClaimFreeGame
+GameDetails --> InstallGame
+GameDetails --> LaunchGame
+
+Inventory --> InventoryGameFilter
+InventoryGameFilter --> ItemDetails
+
+Market --> MarketGameFilter
+MarketGameFilter --> ListingDetails
+ListingDetails --> BuyItem
+Inventory --> ListItem
+Market --> MyListings
+MyListings --> CancelListing
+
+Profile --> AccountSettings
+
+@enduml

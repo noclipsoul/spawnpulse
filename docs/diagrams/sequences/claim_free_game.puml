@@ -1,0 +1,26 @@
+@startuml
+title Claim Free Game
+
+actor User
+participant "Flutter Game Details" as UI
+participant "Pulse API" as API
+participant "Library Module" as Library
+database "Database" as DB
+
+User -> UI : Claim free game
+UI -> API : POST /api/v1/games/{id}/claim
+
+API -> Library : Claim game
+Library -> DB : Load game
+DB --> Library : Game is free
+
+Library -> DB : Check existing ownership
+DB --> Library : Not owned
+
+Library -> DB : Create GameOwnership
+DB --> Library : Created
+
+Library --> API : Success
+API --> UI : Game added to Library
+
+@enduml

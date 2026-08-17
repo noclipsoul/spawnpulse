@@ -1,0 +1,27 @@
+@startuml
+title Pulse Platform - System Context
+left to right direction
+
+actor "User" as User
+actor "Game Developer" as Developer
+actor "Administrator" as Admin
+
+rectangle "Pulse Platform" as Pulse {
+  rectangle "Flutter Client" as Client
+  rectangle "Pulse Backend\nASP.NET Core / C#" as Backend
+  database "Pulse SQL Database" as DB
+}
+
+cloud "Payment Provider" as Payment
+cloud "Game Distribution Infrastructure" as Distribution
+
+User --> Client
+Client --> Backend
+Developer --> Backend
+Admin --> Backend
+
+Backend --> DB
+Backend --> Payment
+Backend --> Distribution
+
+@enduml
