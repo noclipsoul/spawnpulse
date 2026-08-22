@@ -1,4 +1,4 @@
-# AGENT.md
+# AGENTS.md
 
 # Pulse Platform
 
@@ -8,139 +8,287 @@ Pulse is a game distribution platform with a digital-item inventory and marketpl
 
 - Frontend: Flutter / Dart
 - Backend: ASP.NET Core / C#
-- Database: relational SQL database through Entity Framework Core
-- Backend architecture: modular monolith with Clean Architecture boundaries
-- Phase 2: public developer platform and Pulse Game SDK
+- Database: Relational SQL database through Entity Framework Core
+- Backend architecture: Modular monolith with Clean Architecture boundaries
+- Phase 2: Public developer platform and Pulse Game SDK
 
-## SOURCE OF TRUTH
+---
 
-Read these files before making architectural changes:
+# 1. SOURCE OF TRUTH
+
+Before making architectural changes, read:
 
 1. `docs/domain_rules.md`
 2. `docs/architecture.md`
 3. `docs/coding_rules.md`
 4. `docs/api_rules.md`
 5. `docs/decisions.md`
-6. relevant files under `docs/diagrams/`
+6. `docs/folder_structure.md`
+7. Relevant files under `docs/diagrams/`
 
-The domain rules define what the system means and must do.
-The architecture document defines the intended structure.
-The UML files are the visual representation of that structure.
+Use this priority when resolving conflicts:
 
-If implementation conflicts with these documents, do not silently change the architecture.
+1. Direct user requirements
+2. `docs/domain_rules.md`
+3. `docs/architecture.md`
+4. `docs/api_rules.md`
+5. `docs/coding_rules.md`
+6. UML diagrams
+7. Existing implementation
 
-## DEVELOPMENT WORKFLOW
+The documentation describes the intended system.
+
+Code must not silently redefine domain rules or architecture.
+
+If implementation conflicts with the documentation, stop and explain the conflict before making a breaking architectural change.
+
+---
+
+# 2. DEVELOPMENT WORKFLOW
 
 For every feature:
 
 1. Understand the requirement.
 2. Identify affected domain concepts.
-3. Read the relevant documentation and diagrams.
-4. Decide whether the feature fits the current architecture.
-5. If it fits, implement it without introducing unnecessary architecture.
-6. If it does not fit, explain the conflict and propose the smallest architectural change.
-7. If the architecture is changed, update the relevant `.puml` and `.md` files before or together with the code change.
-8. Implement the code.
-9. Add/update tests.
-10. Verify that code, domain rules, API rules and diagrams remain consistent.
+3. Read the relevant documentation.
+4. Read the relevant UML diagrams.
+5. Determine whether the feature fits the existing architecture.
+6. If it fits, implement the smallest appropriate solution.
+7. Add or update tests.
+8. Run the relevant validation commands.
+9. Verify code, domain rules, API rules and diagrams remain consistent.
+10. Update documentation only when the architecture or domain actually changes.
 
-## PHASE 1 BOUNDARY
+Do not redesign the system unnecessarily.
 
-Phase 1 is the core Pulse platform:
+Do not introduce new architectural patterns to solve a local problem.
 
-- Authentication and profile
-- Games/catalog
-- Game ownership / Library
+---
+
+# 3. PHASE 1 BOUNDARY
+
+Phase 1 is the core Pulse platform.
+
+Phase 1 includes:
+
+- Authentication
+- User profile
+- Game catalog
+- Game ownership
+- Library
 - Game installation/launch metadata
 - Inventory
 - Pulse Market
 - Payments
 - Basic administration
 
-Do not build the external Game SDK, public developer platform, or developer portal in Phase 1 unless explicitly requested.
+Phase 1 backend is a modular monolith.
 
-## CORE DOMAIN DISTINCTIONS
+Do NOT introduce microservices unless explicitly requested.
 
-Never confuse these concepts:
+Do NOT implement the public Game SDK or developer platform in Phase 1.
 
-- Library = games the user owns.
-- Game installation = whether the client has installed a game.
-- Inventory = actual digital item instances owned by the user.
-- ItemDefinition = the type/template of an item.
-- InventoryItem = a concrete owned instance of an item.
-- Pulse Market = marketplace for eligible InventoryItems.
-- MarketListing = an offer to sell one InventoryItem.
+---
 
-Buying/claiming a game creates game ownership.
-Installing a game does not create ownership.
-Uninstalling a game does not remove ownership.
+# 4. CORE DOMAIN MODEL
 
-## ARCHITECTURE RULES
+Never confuse these concepts.
 
-### Flutter
+## User
+
+A user owns a Pulse account.
+
+A user can own multiple games.
+
+A user can own multiple inventory items.
+
+## Game
+
+Represents a game available on Pulse.
+
+A game may be:
+
+- Paid
+- Free
+
+A game belongs to a developer.
+
+## GameOwnership
+
+Represents that a user owns a game.
+
+GameOwnership is the source of truth for Library ownership.
+
+## Library
+
+Library = games owned by the user.
+
+Buying a paid game creates GameOwnership.
+
+Claiming a free game creates GameOwnership.
+
+Installing a game does NOT create ownership.
+
+Uninstalling a game does NOT remove ownership.
+
+A user can own a game without installing it.
+
+## ItemDefinition
+
+Represents an item type/template defined for a game.
+
+Example:
+
+`AK-47 Red`
+
+## InventoryItem
+
+Represents a concrete owned instance of an ItemDefinition.
+
+Example:
+
+`AK-47 Red #83921`
+
+A user can own multiple InventoryItems based on the same ItemDefinition.
+
+Every InventoryItem belongs to a specific game through its ItemDefinition.
+
+## Inventory
+
+Inventory = concrete digital item instances owned by the user.
+
+Inventory can be filtered by game.
+
+Example:
+
+User
+
+- InventoryItem A → Game A
+- InventoryItem B → Game A
+- InventoryItem C → Game B
+- InventoryItem D → Game A
+
+## Pulse Market
+
+Pulse Market allows users to buy and sell eligible InventoryItems.
+
+A MarketListing represents an offer to sell one specific InventoryItem.
+
+A listed item remains owned by the seller until the sale completes.
+
+A listed item must be protected from duplicate listing or sale operations.
+
+A successful sale transfers ownership atomically.
+
+---
+
+# 5. MARKETPLACE SAFETY
+
+All marketplace operations must be authorized and validated by the backend.
+
+Never trust from the Flutter client:
+
+- Owner ID
+- Buyer ID
+- Seller ID
+- Price
+- Inventory ownership
+- Game ownership
+- Item eligibility
+- Listing status
+
+The backend must verify these values.
+
+A listed item cannot:
+
+- Be listed twice
+- Be sold twice
+- Be transferred through an unauthorized operation
+- Be sold after the listing has become invalid
+
+A successful marketplace purchase must atomically:
+
+1. Validate the listing.
+2. Validate the buyer.
+3. Validate the item.
+4. Process/authorize payment.
+5. Transfer item ownership.
+6. Complete the listing.
+7. Record the transaction.
+
+If any required step fails, the operation must not leave partial ownership or listing state.
+
+---
+
+# 6. MONEY
+
+Never use floating-point types for monetary values.
+
+Use:
+
+- Integer minor units + ISO currency code
+
+or an equivalent strongly typed `Money` value object.
+
+Example:
+
+`1099 USD`
+
+means:
+
+`1099` cents = `$10.99`
+
+Do not represent money as:
+
+`10.99` using `double`/floating point.
+
+---
+
+# 7. FLUTTER ARCHITECTURE
 
 Use feature-first organization.
 
-UI must not call HTTP clients directly.
-UI must not contain business/domain rules.
+Core features include:
+
+- `auth`
+- `games`
+- `library`
+- `inventory`
+- `market`
+- `profile`
+
+Shared infrastructure belongs in `core`.
+
+UI must not:
+
+- Call HTTP clients directly
+- Access databases directly
+- Contain domain/business rules
+- Perform marketplace ownership decisions
+
 Repositories are the feature boundary for data access.
+
 Networking belongs in the data/infrastructure side of the feature.
-Shared cross-feature code belongs in `core`, not arbitrary feature folders.
 
-### Backend
+Keep dependencies one-way.
 
-Use a modular monolith for Phase 1.
+Avoid circular dependencies.
 
-Organize the backend into:
+---
 
-- API
-- Application
-- Domain
-- Infrastructure
+# 8. BACKEND ARCHITECTURE
 
-Business rules must not live in ASP.NET controllers.
+Phase 1 backend is a modular monolith.
 
-Controllers/endpoints must not access EF Core directly.
+Use ASP.NET Core / C#.
 
-Database access must go through application/infrastructure abstractions.
+Use Clean Architecture boundaries:
 
-Modules communicate through explicit application contracts/interfaces or domain events; do not create hidden cross-module database coupling.
-
-### Marketplace safety
-
-Market purchase, listing and cancellation operations must enforce ownership and item state on the server.
-
-A listed item cannot be listed twice or sold twice.
-
-A successful market purchase must transfer ownership and complete the listing atomically.
-
-Never trust price, owner ID, game ownership, inventory ownership, or item eligibility values supplied by the client.
-
-### Money
-
-Never use floating-point types for money.
-
-Represent monetary amounts as integer minor units plus an ISO currency code, or an equivalent Money value object.
-
-### Security
-
-Never store plaintext passwords.
-Never put secrets in source control.
-Never trust authorization decisions made by the Flutter client.
-All protected operations must be authorized by the backend.
-
-## PHASE 2 RULE
-
-The future SDK is a public integration boundary.
-
-External games must communicate through supported SDK/API contracts.
-External games must never access the Pulse database directly.
-
-Do not design Phase 2 as a set of internal shortcuts around Phase 1 security or domain rules.
-
-## WHEN UNCERTAIN
-
-Do not invent a new architectural pattern just to solve a local problem.
-
-Prefer the smallest change that preserves the documented architecture.
-If a requirement creates a genuine domain or architectural conflict, stop and explain it before making a breaking change.
+```text
+API
+ ↓
+Application
+ ↓
+Domain
+ ↑
+Infrastructure
